@@ -151,7 +151,7 @@ export default function Hero() {
             <span className="text-xs font-mono uppercase text-slate-500 tracking-wider">CONNECT:</span>
             <div className="flex items-center gap-4">
               <a
-                href="https://github.com/rshakiran"
+                href="https://github.com/rafsha92-star"
                 target="_blank"
                 rel="noreferrer"
                 className="text-slate-400 hover:text-white transition-colors p-2 rounded-full hover:bg-white/5"
@@ -160,7 +160,7 @@ export default function Hero() {
                 <Github className="w-4 h-4" />
               </a>
               <a
-                href="https://linkedin.com/in/rshakiran"
+                href="https://www.linkedin.com/in/rshakiran/"
                 target="_blank"
                 rel="noreferrer"
                 className="text-slate-400 hover:text-white transition-colors p-2 rounded-full hover:bg-white/5"

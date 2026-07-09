@@ -79,7 +79,7 @@ export default function Footer() {
             </span>
             <div className="flex items-center gap-3">
               <a
-                href="https://github.com/rshakiran"
+                href="https://github.com/rafsha92-star"
                 target="_blank"
                 rel="noreferrer"
                 className="p-2 rounded-xl bg-white/5 text-slate-400 hover:text-white transition-colors"
@@ -88,7 +88,7 @@ export default function Footer() {
                 <Github className="w-4 h-4" />
               </a>
               <a
-                href="https://linkedin.com/in/rshakiran"
+                href="https://www.linkedin.com/in/rshakiran/"
                 target="_blank"
                 rel="noreferrer"
                 className="p-2 rounded-xl bg-white/5 text-slate-400 hover:text-white transition-colors"
