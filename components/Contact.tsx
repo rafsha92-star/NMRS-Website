@@ -277,7 +277,7 @@ export default function Contact() {
             </div>
 
             {/* General Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-4 rounded-xl bg-white/[0.01] border border-white/5 flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                 <div className="text-left">
@@ -296,8 +296,20 @@ export default function Contact() {
                   <span className="text-[9px] font-mono text-slate-500 uppercase tracking-widest block font-bold">
                     {lang === "ms" ? "EMEL" : "EMAIL"}
                   </span>
-                  <a href="mailto:rshakiran@gmail.com" className="text-xs text-white hover:text-blue-400 transition-colors">
+                  <a href="mailto:rshakiran@gmail.com" className="text-xs text-white hover:text-blue-400 transition-colors block mt-0.5">
                     rshakiran@gmail.com
+                  </a>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-white/[0.01] border border-white/5 flex items-start gap-3">
+                <svg className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                <div className="text-left">
+                  <span className="text-[9px] font-mono text-slate-500 uppercase tracking-widest block font-bold">
+                    WHATSAPP
+                  </span>
+                  <a href="https://wa.me/60105750229" target="_blank" rel="noreferrer" className="text-xs text-white hover:text-emerald-400 transition-colors block mt-0.5">
+                    +60 10-575 0229
                   </a>
                 </div>
               </div>

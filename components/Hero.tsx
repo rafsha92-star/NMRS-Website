@@ -12,89 +12,18 @@ import {
   Cpu, 
   Sparkles, 
   Zap, 
-  FileDown,
-  Camera
+  FileDown
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export default function Hero() {
   const { t, lang } = useLanguage();
   const [localTime, setLocalTime] = useState("");
-  const [imgSrc, setImgSrc] = useState(() => {
-    if (typeof window !== "undefined") {
-      const version = localStorage.getItem("hero_image_version") || "1";
-      return `/profile_picture.jpg?v=${version}`;
-    }
-    return "/profile_picture.jpg";
-  });
-  const [isUploading, setIsUploading] = useState(false);
+  const [imgSrc, setImgSrc] = useState("/profile_picture.jpeg");
 
   const handleImageError = () => {
-    if (!imgSrc.startsWith("https://images.unsplash.com")) {
-      setImgSrc("https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80");
-    }
-  };
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64String = reader.result as string;
-        // Show immediate visual feedback
-        setImgSrc(base64String);
-        setIsUploading(true);
-
-        try {
-          const res = await fetch("/api/upload", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ image: base64String }),
-          });
-
-          const data = await res.json();
-          if (data.success) {
-            const newVersion = Date.now().toString();
-            localStorage.setItem("hero_image_version", newVersion);
-            setImgSrc(`/profile_picture.jpg?v=${newVersion}`);
-          } else {
-            console.error("Backend upload failed:", data.error);
-            const version = localStorage.getItem("hero_image_version") || "1";
-            setImgSrc(`/profile_picture.jpg?v=${version}`);
-          }
-        } catch (error) {
-          console.error("Upload error:", error);
-          const version = localStorage.getItem("hero_image_version") || "1";
-          setImgSrc(`/profile_picture.jpg?v=${version}`);
-        } finally {
-          setIsUploading(false);
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleResetImage = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsUploading(true);
-
-    try {
-      const res = await fetch("/api/upload", {
-        method: "DELETE",
-      });
-
-      const data = await res.json();
-      if (data.success) {
-        localStorage.removeItem("hero_image_version");
-        setImgSrc("https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80");
-      }
-    } catch (error) {
-      console.error("Reset error:", error);
-    } finally {
-      setIsUploading(false);
+    if (imgSrc !== "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=800&q=80") {
+      setImgSrc("https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=800&q=80");
     }
   };
 
@@ -214,7 +143,7 @@ export default function Hero() {
 
           {/* Social Links */}
           <motion.div
-            className="flex items-center gap-6 mt-4 border-t border-white/5 pt-6 w-full max-w-md"
+            className="flex flex-col items-start gap-4 mt-4 border-t border-white/5 pt-6 w-full max-w-md"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.5 }}
@@ -274,55 +203,12 @@ export default function Hero() {
             {/* The Image */}
             <Image
               src={imgSrc}
-              alt="Nik Muhamad Rafiq Shakiran"
+              alt="Rafiq Shakiran"
               fill
               onError={handleImageError}
-              className="object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
+              className="object-cover transition-all duration-500 group-hover:scale-105"
               referrerPolicy="no-referrer"
-            />
-
-            {/* Custom Interactive Uploader Overlay */}
-            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center gap-3 transition-opacity duration-300 z-30">
-              {isUploading ? (
-                <div className="flex flex-col items-center gap-2">
-                  <div className="w-8 h-8 rounded-full border-2 border-slate-500 border-t-white animate-spin" />
-                  <span className="text-xs text-slate-300 font-mono tracking-wider">
-                    {lang === "ms" ? "Memproses..." : "Processing..."}
-                  </span>
-                </div>
-              ) : (
-                <>
-                  <label htmlFor="hero-image-uploader" className="cursor-pointer flex flex-col items-center gap-2 p-4 text-center w-full h-full justify-center">
-                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all hover:scale-110 active:scale-95 border border-white/20">
-                      <Camera className="w-6 h-6 text-white" />
-                    </div>
-                    <span className="text-xs font-semibold text-white tracking-wide">
-                      {lang === "ms" ? "Kemas Kini Foto" : "Update Photo"}
-                    </span>
-                    <span className="text-[10px] text-slate-300 max-w-[180px] leading-relaxed">
-                      {lang === "ms" ? "Klik untuk menukar gambar anda" : "Click to change your picture"}
-                    </span>
-                  </label>
-
-                  {imgSrc && !imgSrc.includes("images.unsplash.com") && (
-                    <button
-                      onClick={handleResetImage}
-                      className="absolute bottom-24 px-3 py-1.5 rounded-full bg-white/10 hover:bg-red-500/20 text-slate-300 hover:text-red-400 text-[10px] font-mono tracking-wider uppercase transition-all duration-200 border border-white/5 hover:border-red-500/20 active:scale-95 z-40 cursor-pointer"
-                      title={lang === "ms" ? "Set Semula Gambar" : "Reset Image"}
-                    >
-                      {lang === "ms" ? "Set Semula" : "Reset"}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              id="hero-image-uploader"
-              onChange={handleImageUpload}
+              priority
             />
 
             {/* Live Indicator overlay top right */}
@@ -334,33 +220,33 @@ export default function Hero() {
             {/* Text Overlay bottom */}
             <div className="absolute bottom-0 left-0 right-0 p-6 z-20 text-left">
               <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest block mb-1 font-bold">
-                {t("hero.location")}
+                KUALA LUMPUR, MY
               </span>
               <h3 className="text-xl font-display font-bold text-white tracking-tight">
-                Nik Muhamad Rafiq Shakiran
+                Rafiq Shakiran
               </h3>
               <p className="text-xs font-sans text-slate-400 mt-1">
-                {t("hero.bench")}
+                {lang === "ms" ? "Pembangun Web & IT Support" : "Web Developer & IT Support"}
               </p>
             </div>
           </motion.div>
 
           {/* Floating Technology Badges */}
           <motion.div
-            className="absolute -top-4 -left-4 py-2 px-3 rounded-xl glass-panel border-white/10 flex items-center gap-2 shadow-lg z-20"
+            className="absolute -top-4 -left-4 py-2 px-3 rounded-xl glass-panel border border-white/10 flex items-center gap-2 shadow-lg z-20 bg-slate-900/80 backdrop-blur-md"
             animate={{ y: [0, -6, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           >
-            <span className="text-xs font-display font-medium text-slate-300 font-mono">Laravel</span>
+            <span className="text-xs font-display font-medium text-slate-300 font-mono">WordPress</span>
           </motion.div>
 
           <motion.div
-            className="absolute -bottom-4 -right-2 py-2 px-3 rounded-xl glass-panel border-white/10 flex items-center gap-2 shadow-lg z-20"
+            className="absolute -bottom-4 -right-2 py-2 px-3 rounded-xl glass-panel border border-white/10 flex items-center gap-2 shadow-lg z-20 bg-slate-900/80 backdrop-blur-md"
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
           >
             <Zap className="w-4 h-4 text-purple-400" />
-            <span className="text-xs font-display font-medium text-slate-300 font-mono">Shopify</span>
+            <span className="text-xs font-display font-medium text-slate-300 font-mono">AI Tools</span>
           </motion.div>
         </div>
       </div>
