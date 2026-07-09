@@ -82,7 +82,7 @@ export default function Navbar() {
               RS
             </div>
             <span className="text-lg font-display font-bold tracking-tight text-white group-hover:text-blue-400 transition-colors">
-              Shakiran<span className="text-blue-500">.</span>dev
+              Rafiq <span className="text-blue-500">S.</span>
             </span>
           </button>
 
