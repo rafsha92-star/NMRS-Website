@@ -20,42 +20,82 @@ import { useLanguage } from "@/lib/LanguageContext";
 export default function Hero() {
   const { t, lang } = useLanguage();
   const [localTime, setLocalTime] = useState("");
-  const [imgSrc, setImgSrc] = useState("/profile_picture.jpg");
+  const [imgSrc, setImgSrc] = useState(() => {
+    if (typeof window !== "undefined") {
+      const version = localStorage.getItem("hero_image_version") || "1";
+      return `/profile_picture.jpg?v=${version}`;
+    }
+    return "/profile_picture.jpg";
+  });
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleImageError = () => {
-    if (imgSrc !== "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80") {
+    if (!imgSrc.startsWith("https://images.unsplash.com")) {
       setImgSrc("https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80");
     }
   };
 
-  useEffect(() => {
-    const savedImage = localStorage.getItem("custom_hero_image");
-    if (savedImage) {
-      const timer = setTimeout(() => {
-        setImgSrc(savedImage);
-      }, 0);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
         const base64String = reader.result as string;
-        localStorage.setItem("custom_hero_image", base64String);
+        // Show immediate visual feedback
         setImgSrc(base64String);
+        setIsUploading(true);
+
+        try {
+          const res = await fetch("/api/upload", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ image: base64String }),
+          });
+
+          const data = await res.json();
+          if (data.success) {
+            const newVersion = Date.now().toString();
+            localStorage.setItem("hero_image_version", newVersion);
+            setImgSrc(`/profile_picture.jpg?v=${newVersion}`);
+          } else {
+            console.error("Backend upload failed:", data.error);
+            const version = localStorage.getItem("hero_image_version") || "1";
+            setImgSrc(`/profile_picture.jpg?v=${version}`);
+          }
+        } catch (error) {
+          console.error("Upload error:", error);
+          const version = localStorage.getItem("hero_image_version") || "1";
+          setImgSrc(`/profile_picture.jpg?v=${version}`);
+        } finally {
+          setIsUploading(false);
+        }
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleResetImage = (e: React.MouseEvent) => {
+  const handleResetImage = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    localStorage.removeItem("custom_hero_image");
-    setImgSrc("/profile_picture.jpg");
+    setIsUploading(true);
+
+    try {
+      const res = await fetch("/api/upload", {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        localStorage.removeItem("hero_image_version");
+        setImgSrc("https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80");
+      }
+    } catch (error) {
+      console.error("Reset error:", error);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   useEffect(() => {
@@ -171,28 +211,6 @@ export default function Hero() {
             </button>
           </motion.div>
 
-          {/* Stats matrix - Simple, Clean */}
-          <motion.div
-            className="flex items-center gap-8 mt-4 border-t border-white/5 pt-6 w-full max-w-md"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            <div className="flex flex-col">
-              <span className="text-3xl font-bold text-white font-display">10+</span>
-              <span className="text-[10px] text-slate-500 uppercase tracking-widest font-mono">{t("hero.years_exp")}</span>
-            </div>
-            <div className="w-px h-8 bg-white/10" />
-            <div className="flex flex-col">
-              <span className="text-3xl font-bold text-white font-display">100%</span>
-              <span className="text-[10px] text-slate-500 uppercase tracking-widest font-mono">{t("hero.uptime")}</span>
-            </div>
-            <div className="w-px h-8 bg-white/10" />
-            <div className="flex flex-col">
-              <span className="text-3xl font-bold text-white font-display">KL, MY</span>
-              <span className="text-[10px] text-slate-500 uppercase tracking-widest font-mono">{t("hero.location_label")}</span>
-            </div>
-          </motion.div>
 
           {/* Social Links */}
           <motion.div
@@ -265,26 +283,37 @@ export default function Hero() {
 
             {/* Custom Interactive Uploader Overlay */}
             <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center gap-3 transition-opacity duration-300 z-30">
-              <label htmlFor="hero-image-uploader" className="cursor-pointer flex flex-col items-center gap-2 p-4 text-center w-full h-full justify-center">
-                <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all hover:scale-110 active:scale-95 border border-white/20">
-                  <Camera className="w-6 h-6 text-white" />
+              {isUploading ? (
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-8 h-8 rounded-full border-2 border-slate-500 border-t-white animate-spin" />
+                  <span className="text-xs text-slate-300 font-mono tracking-wider">
+                    {lang === "ms" ? "Memproses..." : "Processing..."}
+                  </span>
                 </div>
-                <span className="text-xs font-semibold text-white tracking-wide">
-                  {lang === "ms" ? "Kemas Kini Foto" : "Update Photo"}
-                </span>
-                <span className="text-[10px] text-slate-300 max-w-[180px] leading-relaxed">
-                  {lang === "ms" ? "Klik untuk menukar gambar anda" : "Click to change your picture"}
-                </span>
-              </label>
+              ) : (
+                <>
+                  <label htmlFor="hero-image-uploader" className="cursor-pointer flex flex-col items-center gap-2 p-4 text-center w-full h-full justify-center">
+                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all hover:scale-110 active:scale-95 border border-white/20">
+                      <Camera className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="text-xs font-semibold text-white tracking-wide">
+                      {lang === "ms" ? "Kemas Kini Foto" : "Update Photo"}
+                    </span>
+                    <span className="text-[10px] text-slate-300 max-w-[180px] leading-relaxed">
+                      {lang === "ms" ? "Klik untuk menukar gambar anda" : "Click to change your picture"}
+                    </span>
+                  </label>
 
-              {imgSrc !== "/profile_picture.jpg" && (
-                <button
-                  onClick={handleResetImage}
-                  className="absolute bottom-24 px-3 py-1.5 rounded-full bg-white/10 hover:bg-red-500/20 text-slate-300 hover:text-red-400 text-[10px] font-mono tracking-wider uppercase transition-all duration-200 border border-white/5 hover:border-red-500/20 active:scale-95 z-40 cursor-pointer"
-                  title={lang === "ms" ? "Set Semula Gambar" : "Reset Image"}
-                >
-                  {lang === "ms" ? "Set Semula" : "Reset"}
-                </button>
+                  {imgSrc && !imgSrc.includes("images.unsplash.com") && (
+                    <button
+                      onClick={handleResetImage}
+                      className="absolute bottom-24 px-3 py-1.5 rounded-full bg-white/10 hover:bg-red-500/20 text-slate-300 hover:text-red-400 text-[10px] font-mono tracking-wider uppercase transition-all duration-200 border border-white/5 hover:border-red-500/20 active:scale-95 z-40 cursor-pointer"
+                      title={lang === "ms" ? "Set Semula Gambar" : "Reset Image"}
+                    >
+                      {lang === "ms" ? "Set Semula" : "Reset"}
+                    </button>
+                  )}
+                </>
               )}
             </div>
 

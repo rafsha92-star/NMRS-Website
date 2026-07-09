@@ -42,6 +42,9 @@ export default function About() {
             <p className="text-slate-400 font-sans leading-relaxed text-base max-w-xl">
               {t("about.p2")}
             </p>
+            <p className="text-slate-400 font-sans leading-relaxed text-base max-w-xl">
+              {t("about.p3")}
+            </p>
           </div>
 
           {/* Right Column: Timeline */}
