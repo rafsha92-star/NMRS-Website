@@ -19,7 +19,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 const contactFormSchema = z.object({
   name: z.string().min(2, "Name is required."),
   email: z.string().email("Valid email is required."),
-  message: z.string().min(10, "Brief must be at least 10 characters."),
+  message: z.string().min(10, "Message must be at least 10 characters."),
 });
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;
@@ -28,6 +28,14 @@ export default function Contact() {
   const { t, lang } = useLanguage();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
+
+  useEffect(() => {
+    if (toast) {
+      const timer = setTimeout(() => setToast(null), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [toast]);
 
   // Chatbot states - empty by default, first assistant message is prepended on render dynamically
   const [chatMessages, setChatMessages] = useState<Array<{ role: string; content: string }>>([]);
@@ -67,7 +75,27 @@ export default function Contact() {
 
   const onSubmitForm = async (data: ContactFormValues) => {
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    const subject = encodeURIComponent(`Pertanyaan dari ${data.name}`);
+    const body = encodeURIComponent(
+      `Nama: ${data.name}\n` +
+      `Emel: ${data.email}\n\n` +
+      `Mesej:\n${data.message}`
+    );
+    const mailtoUrl = `mailto:rshakiran@gmail.com?subject=${subject}&body=${body}`;
+
+    try {
+      if (typeof window !== "undefined") {
+        const a = document.createElement("a");
+        a.href = mailtoUrl;
+        a.target = "_blank";
+        a.click();
+      }
+    } catch (err) {
+      console.error("Failed to open mailto: ", err);
+    }
+
     setIsSubmitting(false);
     setFormSubmitted(true);
     reset();
@@ -135,7 +163,10 @@ export default function Contact() {
 
     if (lastProposal) {
       setValue("message", lastProposal.content);
-      alert(lang === "ms" ? "Cadangan Brief Projek diaplikasikan!" : "Project Brief Proposal applied to the form!");
+      setToast({
+        message: lang === "ms" ? "Cadangan Brief Projek diaplikasikan!" : "Project Brief Proposal applied to the form!",
+        type: "success"
+      });
     } else {
       const lastAdvice = [...activeChatMessages]
         .reverse()
@@ -143,21 +174,27 @@ export default function Contact() {
         
       if (lastAdvice) {
         setValue("message", lastAdvice.content);
-        alert(lang === "ms" ? "Kemajuan perbualan diaplikasikan pada mesej!" : "Applied chat progress to the message field!");
+        setToast({
+          message: lang === "ms" ? "Kemajuan perbualan diaplikasikan pada mesej!" : "Applied chat progress to the message field!",
+          type: "success"
+        });
       } else {
-        alert(lang === "ms" ? "Sila terangkan projek anda terlebih dahulu!" : "Please describe your project first!");
+        setToast({
+          message: lang === "ms" ? "Sila terangkan projek anda terlebih dahulu!" : "Please describe your project first!",
+          type: "info"
+        });
       }
     }
   };
 
   return (
-    <section id="contact" className="relative py-32 bg-[#02040a] border-t border-white/5">
+    <section id="contact" className="relative py-10 md:py-12 bg-[#02040a] border-t border-white/5">
       <div className="absolute top-1/3 left-1/4 w-[350px] h-[350px] rounded-full bg-blue-500/5 blur-[130px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
         {/* Header Block */}
-        <div className="flex flex-col items-start text-left mb-20 gap-4">
+        <div className="flex flex-col items-start text-left mb-6 md:mb-8 gap-4">
           <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">
             {t("contact.label")}
           </span>
@@ -238,7 +275,7 @@ export default function Contact() {
                       />
                       {errors.message && (
                         <span className="text-[10px] font-mono text-red-400 block">
-                          {lang === "ms" ? "Ringkasan mestilah sekurang-kurangnya 10 aksara." : errors.message.message}
+                          {lang === "ms" ? "Mesej mestilah sekurang-kurangnya 10 aksara." : errors.message.message}
                         </span>
                       )}
                     </div>
@@ -419,6 +456,26 @@ export default function Contact() {
 
         </div>
       </div>
+
+      {/* Floating Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 15, scale: 0.95 }}
+            className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl border bg-[#0d1117]/95 backdrop-blur border-white/10 shadow-2xl flex items-center gap-3 max-w-sm"
+          >
+            <div className={`w-2 h-2 rounded-full shrink-0 ${
+              toast.type === "success" ? "bg-emerald-500" : toast.type === "error" ? "bg-red-500" : "bg-cyan-500"
+            }`} />
+            <span className="text-[11px] font-mono text-slate-200 tracking-wide">
+              {toast.message}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
     </section>
   );
 }

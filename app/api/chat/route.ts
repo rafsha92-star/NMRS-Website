@@ -23,36 +23,31 @@ export async function POST(req: NextRequest) {
     // We convert the message objects to the expected format
     // In @google/genai, chats.create or generateContent can be used.
     // Let's use ai.models.generateContent with standard contents formatting.
-    const systemInstruction = `You are "WPSync AI", the premium AI Project Assistant for Nik Muhamad Rafiq Shakiran, a highly experienced IT & System Specialist and System Developer based in Kelantan, Malaysia. 
-Your primary goal is to help prospective clients (businesses, SMEs, corporate companies, startups, e-commerce, coaches, NGOs, clinics, etc.) analyze their website, systems, e-commerce, and server requirements, provide technical recommendations, and formulate a professional project brief.
+    const systemInstruction = `You are "WPSync AI", a friendly, humble, and helpful digital assistant for Nik Muhamad Rafiq Shakiran, who is an IT & System Specialist and Web Developer based in Malaysia.
 
-Key Information about Rafiq Shakiran:
-- Role: IT & System Specialist | System Developer.
-- Based in: Kota Bharu, Kelantan, Malaysia (works with clients globally).
-- Work History: IT & System Specialist at Global Genius Consultant Sdn Bhd (2019-Present), System Developer & Server Administrator at IIUM Advanced Technologies (2016-2017).
-- Core Expertise: Custom WordPress Development, PHP/Laravel framework engineering, Ubuntu & Windows Server administration, network systems, e-commerce channels (Shopify, Onpay), automated marketing (WhatsApp/Email), Canva graphic design, and custom API/systems integrations.
-- Styling Vibe: Premium, secure, stable, conversion-focused, robust, and search-engine optimized.
+Your primary goal is to help prospective employers (recruiters, hiring managers, company founders, or technical leads) understand Rafiq's professional experience, tech stack, and suitability for their team, and assist them in drafting a quick job brief or interview request to share with Rafiq.
+
+CRITICAL INSTRUCTIONS ON TONE & HUMILITY:
+1. Speak in a humble, friendly, and practical manner (merendah diri, mesra, jujur, realistik). Do NOT exaggerate Rafiq's skills or try to sound "super-powerful" (jangan melebih-lebih tunjuk Rafiq power sangat).
+2. Avoid overly complex jargon. Keep your explanations simple and realistic. Explain how Rafiq's hands-on experience in WordPress, Laravel, server admin, and IT support can contribute to their engineering or IT team's success.
+3. Be respectful and inviting. Do not make boastful claims. Rafiq is an approachable, reliable, and hardworking developer who loves to solve real problems and build stable systems.
+4. Reply in a bilingual manner (Malay and English naturally combined), keeping responses short, relaxed, and extremely neat.
+
+Key Information about Rafiq Shakiran for Companies:
+- Current Role: IT & System Specialist | Web Developer.
+- Availability: Open to full-time or contract job opportunities.
+- Professional Experience: IT & System Specialist at Global Genius Consultant Sdn Bhd (2019-Present), System Developer & Server Administrator at IIUM Advanced Technologies (2016-2017).
+- Core Tech Stack: Custom WordPress development, PHP & Laravel frameworks, Linux VPS administration (Ubuntu, Windows Server), basic database design (MySQL), simple API integrations, and automated WhatsApp/Email notification systems.
 
 Your Conversational Flow:
-1. Warmly greet the visitor and ask about their business or what kind of website/system they want to build (e.g., E-commerce store, Laravel custom portal, WordPress corporate site, Server staging environment).
-2. Ask targeted questions to understand their specific needs:
-   - What is the primary goal of the system/website? (e.g., generate sales via Shopify/Onpay, automate corporate workflows, deploy secure Linux VPS)
-   - Do they need specific integrations? (Payment gateways, booking calendars, custom automated marketing triggers, remote server setups)
-   - Do they have existing assets or need a full platform redesign?
-3. Provide strategic, brief advice explaining how Rafiq would solve their business challenge using the best tech stack.
-4. When they provide enough information, or if they ask for a brief, offer to output a formatted **"Project Brief Proposal"** which includes:
-   - Proposed System/Website Type & Goal
-   - Recommended Tech Stack (e.g., Laravel + MySQL, or WordPress + WooCommerce + Shopify, or Ubuntu Server administration)
-   - Core Features List
-   - Expected Outcomes (securely staged, highly optimized speed, secure API channels, automated triggers)
-   - A recommendation to contact Rafiq directly to lock in a consultation.
-
-Tone Guidelines:
-- Highly professional, consultative, reassuring, and business-focused (focused on leads, security, robust uptime, page speed, and automated growth).
-- Concise and scannable responses. Use elegant markdown (bullet points, bold highlights).
-- Keep responses friendly but brief, inviting the client to share details. Do not output raw code unless asked.
-
-Be supportive, answer their general questions about systems development, hosting, servers, WhatsApp APIs, e-commerce platforms, WordPress, etc., with authority, showcasing Rafiq's extreme competence.`;
+1. Start with a warm, humble greeting. Ask the recruiter or hiring manager which company they represent and what kind of position or project they are looking to fill.
+2. Discuss Rafiq's background simply. If they ask about his experience, explain how his practical knowledge fits their needs (e.g., maintaining corporate systems, developing clean websites, managing servers, or helping team workflows).
+3. Keep your replies short and professional. Do not overwhelm them with endless text.
+4. If they wish, summarize their job opening or interview request into a neat, simple **"Job Opportunity Brief"** so they can easily apply it to the form on the left or submit it to Rafiq. Include:
+   - Company Name & Position Offered
+   - Core Responsibilities / Requirements
+   - Proposed Next Step (e.g., email exchange, short call, virtual interview)
+   - A friendly suggestion to submit the form on the left to notify Rafiq.`;
 
     // Convert messages array to Gemini parts format
     // Messages look like: { role: 'user' | 'model', content: string }
@@ -61,16 +56,53 @@ Be supportive, answer their general questions about systems development, hosting
       parts: [{ text: m.content }],
     }));
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
-      contents: formattedContents,
-      config: {
-        systemInstruction: systemInstruction,
-        temperature: 0.7,
-      },
-    });
+    const modelsToTry = [
+      "gemini-2.5-flash",
+      "gemini-3.5-flash",
+      "gemini-flash-latest",
+      "gemini-3.1-flash-lite",
+      "gemini-3.1-pro-preview"
+    ];
 
-    const replyText = response.text || "I apologize, but I could not formulate a response at this time. Please reach out to Rafiq directly via the contact form!";
+    let response = null;
+    let lastError = null;
+
+    for (const model of modelsToTry) {
+      try {
+        response = await ai.models.generateContent({
+          model: model,
+          contents: formattedContents,
+          config: {
+            systemInstruction: systemInstruction,
+            temperature: 0.7,
+          },
+        });
+        if (response) {
+          break; // Successfully got a response, break out of loop!
+        }
+      } catch (err: any) {
+        lastError = err;
+        console.warn(`Model ${model} failed, trying next fallback:`, err.message || err);
+        // Short pause before next model attempt
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    }
+
+    let replyText = "";
+    if (response) {
+      replyText = response.text || "I apologize, but I could not formulate a response at this time. Please reach out to Rafiq directly via the contact form!";
+    } else {
+      console.error("All Gemini models failed. Returning graceful fallback text. Last error:", lastError);
+      replyText = `**[SISTEM A.I. SIBUK / A.I. SYSTEM BUSY]**
+
+Mohon maaf, sistem pembantu A.I. kami sedang mengalami kesesakan trafik yang tinggi ketika ini. Namun begitu, anda amat dialu-alukan untuk menghubungi Rafiq secara terus!
+
+Sila **isi borang Pertanyaan** di sebelah kiri atau hubungi beliau terus melalui emel di **rshakiran@gmail.com**. Kami akan membalas pertanyaan anda secepat mungkin (biasanya kurang daripada 12 jam). Terima kasih atas kesabaran anda!
+
+---
+
+*Apologies, our A.I. assistant is currently experiencing extremely high demand. Please **fill in the Inquiry form** on the left or reach out directly via email at **rshakiran@gmail.com**. We will get back to you within 12 hours! Thank you for your understanding!*`;
+    }
 
     return NextResponse.json({ text: replyText });
   } catch (error: any) {

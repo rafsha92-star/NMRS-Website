@@ -48,13 +48,13 @@ export default function Services() {
   ];
 
   return (
-    <section id="services" className="relative py-32 bg-[#02040a] border-t border-white/5">
+    <section id="services" className="relative py-10 md:py-12 bg-[#02040a] border-t border-white/5">
       <div className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full bg-blue-500/5 blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         
         {/* Header Block */}
-        <div className="flex flex-col items-start text-left mb-20 gap-4">
+        <div className="flex flex-col items-start text-left mb-6 md:mb-8 gap-4">
           <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">
             {t("services.label")}
           </span>

@@ -24,11 +24,11 @@ export default function Experience() {
   ];
 
   return (
-    <section id="experience" className="relative py-32 bg-[#02040a] border-t border-white/5">
+    <section id="experience" className="relative py-10 md:py-12 bg-[#02040a] border-t border-white/5">
       <div className="max-w-7xl mx-auto px-6 md:px-12 text-left">
         
         {/* Header Block */}
-        <div className="flex flex-col items-start mb-20 gap-4">
+        <div className="flex flex-col items-start mb-6 md:mb-8 gap-4">
           <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">
             {t("experience.label")}
           </span>

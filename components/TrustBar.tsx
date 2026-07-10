@@ -7,7 +7,9 @@ import {
   Layers, 
   Zap, 
   ShieldCheck, 
-  Search 
+  Search,
+  ShoppingCart,
+  AppWindow
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -18,15 +20,17 @@ const TRUST_BADGES = [
   { icon: Search, labelKey: "trust.seo" },
   { icon: ShieldCheck, labelKey: "trust.secure" },
   { icon: Sparkles, labelKey: "trust.automation" },
+  { icon: ShoppingCart, labelKey: "trust.ecommerce" },
+  { icon: AppWindow, labelKey: "trust.webapp" },
 ];
 
 export default function TrustBar() {
   const { t } = useLanguage();
 
   return (
-    <section className="relative z-10 py-12 bg-[#02040a] border-y border-white/5 overflow-hidden">
+    <section className="relative z-10 py-8 bg-[#02040a] border-y border-white/5 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center justify-center">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-8 items-center justify-center">
           {TRUST_BADGES.map((badge, idx) => {
             const IconComponent = badge.icon;
             return (

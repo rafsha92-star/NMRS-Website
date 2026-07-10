@@ -39,11 +39,11 @@ export default function Skills() {
   const { t } = useLanguage();
 
   return (
-    <section id="skills" className="relative py-32 bg-[#02040a]">
+    <section id="skills" className="relative py-10 md:py-12 bg-[#02040a]">
       <div className="max-w-7xl mx-auto px-6 md:px-12 text-left">
         
         {/* Header Block */}
-        <div className="flex flex-col items-start mb-20 gap-4">
+        <div className="flex flex-col items-start mb-6 md:mb-8 gap-4">
           <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">
             {t("skills.label")}
           </span>

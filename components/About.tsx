@@ -22,7 +22,7 @@ export default function About() {
   ];
 
   return (
-    <section id="about" className="relative py-32 bg-[#02040a]">
+    <section id="about" className="relative py-10 md:py-12 bg-[#02040a]">
       <div className="absolute top-1/2 left-0 w-[300px] h-[300px] rounded-full bg-blue-500/5 blur-[100px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12">

@@ -64,7 +64,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center justify-center pt-32 pb-24 overflow-hidden bg-[#02040a]"
+      className="relative min-h-[85vh] flex items-center justify-center pt-24 pb-16 overflow-hidden bg-[#02040a]"
     >
       {/* Background Ambient Glowing Lights */}
       <div className="absolute top-1/4 left-1/4 w-[350px] h-[350px] rounded-full bg-blue-500/5 blur-[120px] pointer-events-none" />
@@ -191,15 +191,12 @@ export default function Hero() {
         {/* Right Side: Professional Portrait Frame */}
         <div className="lg:col-span-5 relative flex justify-center">
           <motion.div
-            className="w-full max-w-[400px] aspect-[3/4] rounded-2xl border border-white/10 overflow-hidden relative shadow-2xl group bg-white/[0.02]"
+            className="w-full max-w-[400px] aspect-[3/4] rounded-2xl overflow-hidden relative group bg-transparent"
             initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             whileHover={{ y: -5, transition: { duration: 0.2 } }}
           >
-            {/* Ambient overlay inside the frame */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent z-10 pointer-events-none" />
-
             {/* The Image */}
             <Image
               src={imgSrc}
@@ -215,19 +212,6 @@ export default function Hero() {
             <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 border border-white/10 backdrop-blur-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[9px] font-mono text-emerald-400 uppercase tracking-widest font-bold">ACTIVE OPS</span>
-            </div>
-
-            {/* Text Overlay bottom */}
-            <div className="absolute bottom-0 left-0 right-0 p-6 z-20 text-left">
-              <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest block mb-1 font-bold">
-                KUALA LUMPUR, MY
-              </span>
-              <h3 className="text-xl font-display font-bold text-white tracking-tight">
-                Rafiq Shakiran
-              </h3>
-              <p className="text-xs font-sans text-slate-400 mt-1">
-                {lang === "ms" ? "Pembangun Web & IT Support" : "Web Developer & IT Support"}
-              </p>
             </div>
           </motion.div>
 
