@@ -64,7 +64,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-[85vh] flex items-center justify-center pt-24 pb-16 overflow-hidden bg-[#02040a]"
+      className="relative min-h-[85vh] flex items-center justify-center pt-32 md:pt-36 pb-16 md:pb-20 overflow-hidden bg-[#02040a]"
     >
       {/* Background Ambient Glowing Lights */}
       <div className="absolute top-1/4 left-1/4 w-[350px] h-[350px] rounded-full bg-blue-500/5 blur-[120px] pointer-events-none" />
