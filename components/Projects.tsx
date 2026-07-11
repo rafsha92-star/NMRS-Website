@@ -212,6 +212,107 @@ export default function Projects() {
       }
     },
     {
+      id: "mari-mengaji-online",
+      category: "Websites",
+      name: "Mari Mengaji Online",
+      desc: {
+        ms: "Platform pembelajaran mengaji Al-Quran interaktif serantau versi Beta untuk seisi keluarga secara modular.",
+        en: "Beta version of a regional interactive Quranic studies and recitation platform designed for modern families."
+      },
+      url: "https://beta.globalgenius.com.my/",
+      tech: ["WordPress", "LMS Integration", "Quran Study", "Beta Staging"],
+      color: "from-emerald-900/60 to-slate-900",
+      isUnreleased: true,
+      scope: {
+        ms: "Sistem pengurusan pembelajaran Al-Quran secara digital (e-Learning) yang menyediakan modul praktikal, penjadualan bersama ustaz/ustazah, dan penjejakan prestasi bacaan pelajar.",
+        en: "Development of a digital Quran study workspace offering step-by-step modular syllabi, tutor scheduling integrations, and learner recitation tracking."
+      },
+      features: {
+        ms: ["Sistem Modul Pembelajaran Tersusun", "Papan Pemuka Prestasi Pelajar", "Penjadualan Kelas Mengaji", "Sedia Mobile & Responsif Terbina"],
+        en: ["Structured Curriculum Journey Modules", "Student Study Progress Board", "Tutor Class Reservation System", "Fully Touch-friendly Mobile UI"]
+      }
+    },
+    {
+      id: "global-genius",
+      category: "Websites",
+      name: "Global Genius",
+      desc: {
+        ms: "Laman web rasmi Global Genius, agensi perundingan dan penganjuran latihan kepemimpinan korporat.",
+        en: "Official corporate platform of Global Genius, offering leadership coaching and corporate consultancy services."
+      },
+      url: "https://www.globalgenius.com.my/",
+      tech: ["WordPress", "Corporate Site", "Consultancy", "SEO Tuning"],
+      color: "from-blue-950/60 to-slate-900",
+      scope: {
+        ms: "Pembangunan laman web profil syarikat bersepadu bagi memaparkan perkhidmatan perundingan, modul latihan korporat, serta profil barisan konsultan bertauliah.",
+        en: "Engineering a fully consolidated corporate company profile website presenting consulting services, organizational learning tracks, and certified mentor profiles."
+      },
+      features: {
+        ms: ["Profil Korporat Berimpak Tinggi", "Katalog Perkhidmatan & Latihan", "Borang Runding Cara Pintar", "Pengoptimuman Kelajuan Laman"],
+        en: ["High-impact Corporate Profile Map", "Training & Services Catalogue", "Smart Consultation Intake Forms", "Speed & Core Web Vitals Optimization"]
+      }
+    },
+    {
+      id: "malaysia-positif",
+      category: "Websites",
+      name: "Malaysia Positif",
+      desc: {
+        ms: "Portal media digital dan berita komuniti yang menyebarkan kisah-kisah inspirasi dan minda positif tempatan.",
+        en: "Digital media portal and community hub sharing inspirational local stories and community news."
+      },
+      url: "https://malaysiapositif.com/",
+      tech: ["WordPress", "Media Portal", "Newsletter", "Publishing"],
+      color: "from-amber-900/40 to-slate-900",
+      scope: {
+        ms: "Pembangunan portal berita komuniti yang menyiarkan artikel motivasi, berita positif mingguan, serta integrasi langganan emel buletin berkala.",
+        en: "Engineering a clean community news portal hosting motivational articles, weekly uplifting updates, and periodic email newsletter subscriptions."
+      },
+      features: {
+        ms: ["Sistem Penerbitan Berita Moden", "Arkib Artikel Mengikut Kategori", "Sistem Langganan Buletin (Newsletter)", "Sokongan Perkongsian Media Sosial"],
+        en: ["Modern News Publishing Engine", "Categorized Article Repository", "Newsletter Subscription Integration", "Seamless Social Media Share Triggers"]
+      }
+    },
+    {
+      id: "nlp-power-seminar",
+      category: "Websites",
+      name: "NLP Power Seminar",
+      desc: {
+        ms: "Halaman pendaratan rasmi bagi pendaftaran kempen siri seminar pembangunan potensi diri NLP Power Seminar.",
+        en: "Official registration and high-yield campaign landing portal for the NLP Power Seminar series."
+      },
+      url: "https://powerseminar.net/",
+      tech: ["WordPress", "Event Landing", "Conversion Funnel", "Lead Generation"],
+      color: "from-red-900/60 to-slate-900",
+      scope: {
+        ms: "Sistem jualan tiket seminar dan pengumpulan prospek khusus untuk kempen fizikal dan maya NLP Power Seminar, dioptimumkan untuk kadar penukaran maksimum.",
+        en: "High-yield lead generation and ticket booking pipeline optimized for the NLP Power Seminar offline and virtual events."
+      },
+      features: {
+        ms: ["Pendaftaran Tiket & Checkout Pantas", "Visual Kad Kelebihan Program", "Sistem Maklum Balas Peserta Dinamik", "Sokongan Kaunter Masa Menurun (Countdown)"],
+        en: ["Fast Checkout Ticket Funnel", "Interactive Program Benefits Section", "Dynamic Student Testimonial Carousels", "Urgency Countdown Timer Trigger"]
+      }
+    },
+    {
+      id: "tamrin-malaysia",
+      category: "Websites",
+      name: "Tamrin Malaysia",
+      desc: {
+        ms: "Portal pendaftaran dan maklumat rasmi program perkhemahan kepimpinan, jati diri, dan tamrin latihan organisasi.",
+        en: "Official registration and informational hub for leadership, self-identity, and organizational tamrin programs."
+      },
+      url: "https://tamrinmalaysia.com/",
+      tech: ["WordPress", "Academy Site", "Coaching Hub", "Registration System"],
+      color: "from-zinc-900/70 to-slate-900",
+      scope: {
+        ms: "Laman web rasmi program Tamrin Malaysia bagi memudahkan pendaftaran peserta kem latihan kepimpinan secara berkelompok atau individu.",
+        en: "Official hub for Tamrin Malaysia facilitating bulk organization registrations and individual participant sign-ups for leadership camps."
+      },
+      features: {
+        ms: ["Sistem Pendaftaran Berkumpulan", "Informasi Lokasi & Jadual Acara", "Galeri Gambar Aktiviti Lepas", "Gerbang Pembayaran Yuran Selamat"],
+        en: ["Bulk Group Registration Modules", "Interactive Event Venue & Schedule Map", "Historical Event Photo Gallery", "Secure Fee Payment Gateway Options"]
+      }
+    },
+    {
       id: "referra",
       category: "Web Apps",
       name: "Referra (KomisyenHub)",
