@@ -203,7 +203,7 @@ export default function Hero() {
               alt="Rafiq Shakiran"
               fill
               onError={handleImageError}
-              className="object-cover transition-all duration-500 group-hover:scale-105"
+              className="object-cover transition-all duration-500 group-hover:scale-105 filter brightness-[1.04] contrast-[1.02] saturate-[1.03]"
               referrerPolicy="no-referrer"
               priority
             />
