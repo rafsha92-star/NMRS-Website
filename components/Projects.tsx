@@ -460,15 +460,13 @@ export default function Projects() {
                   <img
                     src={`https://image.thum.io/get/width/1024/crop/800/${project.url}`}
                     alt={project.name}
-                    className="absolute inset-0 w-full h-full object-cover object-top opacity-85 group-hover:opacity-100 transition-all duration-500 group-hover:scale-105 filter brightness-[1.08] contrast-[1.04] saturate-[1.05]"
+                    className="absolute inset-0 w-full h-full object-cover object-top opacity-100 transition-all duration-500 group-hover:scale-105 filter brightness-[1.08] contrast-[1.04] saturate-[1.05]"
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.style.opacity = '0';
                     }}
                   />
-                  {/* Subtle vignette/shading overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
                   <div className="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none" />
                   <div className="absolute -bottom-6 -right-6 w-24 h-24 rounded-2xl bg-white/5 rotate-12 transition-transform duration-500 group-hover:scale-110 pointer-events-none" />
 
@@ -605,7 +603,6 @@ export default function Projects() {
                       e.currentTarget.style.display = 'none';
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent pointer-events-none" />
                 </div>
               </div>
 
