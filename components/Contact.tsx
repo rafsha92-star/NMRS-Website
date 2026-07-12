@@ -1,20 +1,30 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion, AnimatePresence } from "motion/react";
+import Image from "next/image";
 import { 
   Send, 
   Mail, 
   MapPin, 
-  Bot, 
   User, 
   Check, 
   Loader2 
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
+
+const WhatsAppIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+  >
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.704 1.459h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+  </svg>
+);
 
 const contactFormSchema = z.object({
   name: z.string().min(2, "Name is required."),
@@ -37,26 +47,14 @@ export default function Contact() {
     }
   }, [toast]);
 
-  // Chatbot states - empty by default, first assistant message is prepended on render dynamically
-  const [chatMessages, setChatMessages] = useState<Array<{ role: string; content: string }>>([]);
-  const [chatInput, setChatInput] = useState("");
-  const [isChatLoading, setIsChatLoading] = useState(false);
-  const chatScrollRef = useRef<HTMLDivElement>(null);
-
-  // Dynamic message stack computing the welcome message dynamically depending on the current active language.
-  const activeChatMessages = [
-    {
-      role: "assistant",
-      content: t("contact.chat_welcome"),
-    },
-    ...chatMessages,
-  ];
-
-  useEffect(() => {
-    if (chatScrollRef.current) {
-      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+  const [imgSrc, setImgSrc] = useState("/profile_picture.jpeg");
+  const handleImageError = () => {
+    if (imgSrc !== "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=800&q=80") {
+      setImgSrc("https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=800&q=80");
     }
-  }, [chatMessages, isChatLoading]);
+  };
+
+  const [whatsappMessage, setWhatsappMessage] = useState("");
 
   const {
     register,
@@ -102,90 +100,7 @@ export default function Contact() {
     setTimeout(() => setFormSubmitted(false), 5000);
   };
 
-  const onSendChatMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!chatInput.trim() || isChatLoading) return;
 
-    const userMsg = chatInput;
-    setChatInput("");
-    
-    const newUserMessage = { role: "user", content: userMsg };
-    setChatMessages((prev) => [...prev, newUserMessage]);
-    setIsChatLoading(true);
-
-    const apiHistory = [
-      { role: "assistant", content: t("contact.chat_welcome") },
-      ...chatMessages,
-      newUserMessage
-    ];
-
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: apiHistory }),
-      });
-
-      const data = await response.json();
-      if (response.ok && data.text) {
-        setChatMessages((prev) => [...prev, { role: "assistant", content: data.text }]);
-      } else {
-        setChatMessages((prev) => [
-          ...prev,
-          { 
-            role: "assistant", 
-            content: lang === "ms" 
-              ? "Sila hantar emel terus ke rshakiran@gmail.com." 
-              : "Please drop Rafiq an email directly at rshakiran@gmail.com." 
-          },
-        ]);
-      }
-    } catch (error) {
-      console.error(error);
-      setChatMessages((prev) => [
-        ...prev,
-        { 
-          role: "assistant", 
-          content: lang === "ms"
-            ? "Ralat rangkaian. Mari berbincang di Borang Hubungi terus."
-            : "Network issue. Let's discuss via the Contact Form directly." 
-        },
-      ]);
-    } finally {
-      setIsChatLoading(false);
-    }
-  };
-
-  const applyProposalToForm = () => {
-    const lastProposal = [...activeChatMessages]
-      .reverse()
-      .find((m) => m.role === "assistant" && (m.content.includes("Project Brief") || m.content.includes("Ringkasan Projek")));
-
-    if (lastProposal) {
-      setValue("message", lastProposal.content);
-      setToast({
-        message: lang === "ms" ? "Cadangan Brief Projek diaplikasikan!" : "Project Brief Proposal applied to the form!",
-        type: "success"
-      });
-    } else {
-      const lastAdvice = [...activeChatMessages]
-        .reverse()
-        .find((m) => m.role === "assistant" && m.content.length > 30);
-        
-      if (lastAdvice) {
-        setValue("message", lastAdvice.content);
-        setToast({
-          message: lang === "ms" ? "Kemajuan perbualan diaplikasikan pada mesej!" : "Applied chat progress to the message field!",
-          type: "success"
-        });
-      } else {
-        setToast({
-          message: lang === "ms" ? "Sila terangkan projek anda terlebih dahulu!" : "Please describe your project first!",
-          type: "info"
-        });
-      }
-    }
-  };
 
   return (
     <section id="contact" className="relative py-10 md:py-12 bg-[#02040a] border-t border-white/5">
@@ -255,18 +170,9 @@ export default function Contact() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="flex justify-between items-center">
-                        <label className="text-[10px] font-mono text-slate-500 uppercase tracking-widest block font-bold">
-                          {t("contact.brief")}
-                        </label>
-                        <button
-                          type="button"
-                          onClick={applyProposalToForm}
-                          className="text-[9px] font-mono text-cyan-400 hover:text-white transition-colors cursor-pointer bg-white/5 px-2.5 py-0.5 rounded uppercase"
-                        >
-                          {t("contact.use_ai")}
-                        </button>
-                      </div>
+                      <label className="text-[10px] font-mono text-slate-500 uppercase tracking-widest block font-bold">
+                        {t("contact.brief")}
+                      </label>
                       <textarea
                         rows={4}
                         {...register("message")}
@@ -353,77 +259,101 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Right Column: AI Specialist Chatbot */}
+          {/* Right Column: Interactive WhatsApp Box */}
           <div className="lg:col-span-6 flex flex-col h-full justify-between">
-            <div className="rounded-2xl border border-white/5 overflow-hidden flex flex-col h-[480px] relative bg-white/[0.01]">
+            <div className="rounded-2xl border border-white/5 overflow-hidden flex flex-col h-[480px] relative bg-slate-950/20 backdrop-blur-sm shadow-2xl">
               
-              {/* Chat header */}
-              <div className="bg-white/[0.02] p-4 border-b border-white/5 flex justify-between items-center">
+              {/* WhatsApp Header */}
+              <div className="bg-[#075e54]/10 border-b border-white/5 p-4 flex justify-between items-center bg-gradient-to-r from-emerald-950/30 via-[#075e54]/5 to-transparent">
                 <div className="flex items-center gap-3">
-                  <div className="relative w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                    <Bot className="w-4 h-4 text-blue-400" />
+                  <div className="relative w-10 h-10 rounded-full overflow-hidden border border-emerald-500/30 flex items-center justify-center shrink-0">
+                    <Image
+                      src={imgSrc}
+                      alt="Rafiq Shakiran"
+                      fill
+                      onError={handleImageError}
+                      className="object-cover"
+                      referrerPolicy="no-referrer"
+                    />
                   </div>
                   <div className="text-left">
-                    <h4 className="text-xs font-display font-bold text-white uppercase tracking-wider">
-                      {t("contact.chat_header")}
+                    <h4 className="text-xs font-display font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                      Rafiq Shakiran
+                      <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     </h4>
+                    <p className="text-[10px] font-mono text-emerald-400 font-medium">
+                      {lang === "ms" ? "Aktif • Sedia Membantu" : "Online • Ready to Help"}
+                    </p>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={applyProposalToForm}
-                  className="text-[9px] font-mono text-slate-400 hover:text-white transition-colors cursor-pointer"
-                >
-                  {t("contact.chat_apply_btn")}
-                </button>
+                <div className="flex items-center gap-2">
+                  <div className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-1.5">
+                    <WhatsAppIcon className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest">
+                      WhatsApp
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Chat messages viewport */}
-              <div 
-                ref={chatScrollRef}
-                className="flex-grow p-5 overflow-y-auto space-y-4 scrollbar-none flex flex-col"
-              >
-                {activeChatMessages.map((msg, idx) => {
-                  const isAssistant = msg.role === "assistant";
-                  return (
-                    <div
-                      key={idx}
-                      className={`flex gap-3 max-w-[85%] ${
-                        isAssistant ? "self-start text-left" : "self-end text-left flex-row-reverse"
-                      }`}
-                    >
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border ${
-                        isAssistant 
-                          ? "bg-blue-500/10 border-blue-500/20 text-blue-400" 
-                          : "bg-white/10 border-white/10 text-white"
-                      }`}>
-                        {isAssistant ? <Bot className="w-3 h-3" /> : <User className="w-3 h-3" />}
-                      </div>
+              <div className="flex-grow p-5 overflow-y-auto space-y-4 scrollbar-none flex flex-col relative bg-[#0b141a]/40 opacity-95">
+                {/* Wallpaper tint overlay */}
+                <div className="absolute inset-0 bg-gradient-to-b from-[#0b141a]/50 via-transparent to-[#0b141a]/80 pointer-events-none" />
 
-                      <div className={`p-3 rounded-2xl text-xs leading-relaxed font-sans ${
-                        isAssistant 
-                          ? "bg-white/[0.02] border border-white/5 text-slate-300 rounded-tl-none" 
-                          : "bg-white/10 border border-white/10 text-white rounded-tr-none"
-                      }`}>
-                        {msg.content.split("\n").map((line, lidx) => (
-                          <p key={lidx} className={line.trim() === "" ? "h-2" : "mb-1"}>
-                            {line}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
+                {/* Received Bubble (Rafiq) */}
+                <div className="flex gap-3 max-w-[85%] self-start text-left relative z-10">
+                  <div className="w-7 h-7 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 overflow-hidden">
+                    <Image
+                      src={imgSrc}
+                      alt="Rafiq Shakiran"
+                      width={28}
+                      height={28}
+                      onError={handleImageError}
+                      className="object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  </div>
 
-                {isChatLoading && (
-                  <div className="flex gap-3 max-w-[85%] self-start">
-                    <div className="w-6 h-6 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                      <Bot className="w-3 h-3" />
+                  <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-white/5 text-slate-200 rounded-tl-none text-xs leading-relaxed font-sans shadow-lg relative">
+                    {/* Speech bubble tail */}
+                    <div className="absolute top-0 -left-1.5 w-0 h-0 border-t-[8px] border-t-slate-900/90 border-l-[8px] border-l-transparent" />
+                    
+                    <p className="mb-2 font-medium text-emerald-400">
+                      {lang === "ms" ? "Halo! Selamat datang. 👋" : "Hello! Welcome here. 👋"}
+                    </p>
+                    <p className="text-slate-300">
+                      {lang === "ms" 
+                        ? "Terima kasih kerana berminat dengan kepakaran saya. Ada projek laman web, sistem PHP/Laravel, atau isu server Linux yang ingin dibincangkan? Tulis mesej anda di bawah untuk terus hantar ke WhatsApp saya secara terus!" 
+                        : "Thank you for your interest. Is there a website project, custom PHP/Laravel system, or Linux server task you'd like to discuss? Type your message below to chat with me directly on WhatsApp!"}
+                    </p>
+                    <span className="text-[8px] font-mono text-slate-500 mt-2 block text-right">
+                      {lang === "ms" ? "Baru sahaja" : "Just now"} ✓✓
+                    </span>
+                  </div>
+                </div>
+
+                {/* Interactive Live User Draft Bubble */}
+                {whatsappMessage && (
+                  <div className="flex gap-3 max-w-[85%] self-end text-left flex-row-reverse relative z-10">
+                    <div className="w-7 h-7 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                      <User className="w-3.5 h-3.5 text-emerald-400" />
                     </div>
-                    <div className="bg-white/[0.02] border border-white/5 text-slate-500 p-3 rounded-2xl rounded-tl-none flex items-center gap-1.5 text-xs font-mono">
-                      <Loader2 className="w-3 h-3 animate-spin text-blue-400" />
-                      {t("contact.chat_loading")}
+
+                    <div className="p-3.5 rounded-2xl bg-[#054740] border border-emerald-500/20 text-white rounded-tr-none text-xs leading-relaxed font-sans shadow-lg relative">
+                      {/* Speech bubble tail */}
+                      <div className="absolute top-0 -right-1.5 w-0 h-0 border-t-[8px] border-t-[#054740] border-r-[8px] border-r-transparent" />
+                      
+                      <p className="text-emerald-300 italic text-[9px] mb-1 font-mono uppercase tracking-wider font-bold">
+                        {lang === "ms" ? "Draf Mesej Anda:" : "Your Message Draft:"}
+                      </p>
+                      <p className="whitespace-pre-wrap text-slate-200">
+                        {whatsappMessage}
+                      </p>
+                      <span className="text-[8px] font-mono text-emerald-300/60 mt-2 block text-right">
+                        {lang === "ms" ? "Sedang ditulis..." : "Drafting..."}
+                      </span>
                     </div>
                   </div>
                 )}
@@ -431,23 +361,30 @@ export default function Contact() {
 
               {/* Chat action input tray */}
               <form 
-                onSubmit={onSendChatMessage}
-                className="p-4 border-t border-white/5 bg-white/[0.01] flex gap-2 items-center"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const finalMsg = whatsappMessage.trim() || (lang === "ms" 
+                    ? "Halo Rafiq, saya berminat dengan khidmat Web Development / IT anda!" 
+                    : "Hello Rafiq, I am interested in your Web Development / IT services!");
+                  window.open(`https://wa.me/60105750229?text=${encodeURIComponent(finalMsg)}`, '_blank');
+                }}
+                className="p-4 border-t border-white/5 bg-slate-950/40 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center relative z-10"
               >
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder={t("contact.chat_placeholder")}
-                  className="flex-grow px-4 py-2.5 bg-white/[0.02] border border-white/5 rounded-xl text-xs text-white focus:outline-none focus:border-white/20 transition-colors"
-                />
+                <div className="flex-grow relative">
+                  <input
+                    type="text"
+                    value={whatsappMessage}
+                    onChange={(e) => setWhatsappMessage(e.target.value)}
+                    placeholder={lang === "ms" ? "Tulis mesej WhatsApp anda..." : "Type your WhatsApp message..."}
+                    className="w-full px-4 py-3 bg-white/[0.02] border border-white/5 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/30 transition-colors"
+                  />
+                </div>
                 <button
                   type="submit"
-                  disabled={!chatInput.trim() || isChatLoading}
-                  className="p-2.5 rounded-xl bg-white hover:opacity-95 text-slate-950 cursor-pointer transition-opacity disabled:opacity-40"
-                  aria-label="Send Message"
+                  className="px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.98] text-slate-950 font-bold font-mono text-xs cursor-pointer transition-all flex items-center justify-center gap-2 tracking-wider shrink-0 shadow-lg shadow-emerald-500/10"
                 >
-                  <Send className="w-3.5 h-3.5 text-slate-950" />
+                  <WhatsAppIcon className="w-4 h-4 text-slate-950" />
+                  {lang === "ms" ? "HANTAR" : "SEND"}
                 </button>
               </form>
 
