@@ -1,6 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 
+export const runtime = 'edge';
+
 // Initialize Gemini Client with correct user agent header as required by guidelines
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
