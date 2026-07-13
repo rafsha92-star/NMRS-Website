@@ -3,18 +3,18 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = 'edge';
 
-// Initialize Gemini Client with correct user agent header as required by guidelines
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      "User-Agent": "aistudio-build",
-    },
-  },
-});
-
 export async function POST(req: NextRequest) {
   try {
+    // Initialize Gemini Client with correct user agent header as required by guidelines
+    const ai = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY || "",
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    });
+
     const { messages } = await req.json();
 
     if (!messages || !Array.isArray(messages)) {
