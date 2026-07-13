@@ -75,41 +75,31 @@ export default function Contact() {
 
   const onSubmitForm = async (data: ContactFormValues) => {
     setIsSubmitting(true);
-    
-    try {
-      const response = await fetch("https://formsubmit.co/ajax/rshakiran@gmail.com", {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          name: data.name,
-          email: data.email,
-          message: data.message,
-          _subject: `Pertanyaan Baru dari ${data.name}`,
-        }),
-      });
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      if (response.ok) {
-        setFormSubmitted(true);
-        reset();
-        setTimeout(() => setFormSubmitted(false), 5000);
-      } else {
-        setToast({
-          message: lang === "ms" ? "Ralat menghantar mesej. Sila cuba lagi." : "Failed to send message. Please try again.",
-          type: "error"
-        });
+    const subject = encodeURIComponent(`Pertanyaan dari ${data.name}`);
+    const body = encodeURIComponent(
+      `Nama: ${data.name}\n` +
+      `Emel: ${data.email}\n\n` +
+      `Mesej:\n${data.message}`
+    );
+    const mailtoUrl = `mailto:rshakiran@gmail.com?subject=${subject}&body=${body}`;
+
+    try {
+      if (typeof window !== "undefined") {
+        const a = document.createElement("a");
+        a.href = mailtoUrl;
+        a.target = "_blank";
+        a.click();
       }
     } catch (err) {
-      console.error("Failed to send email: ", err);
-      setToast({
-        message: lang === "ms" ? "Ralat rangkaian. Sila cuba lagi." : "Network error. Please try again.",
-        type: "error"
-      });
-    } finally {
-      setIsSubmitting(false);
+      console.error("Failed to open mailto: ", err);
     }
+
+    setIsSubmitting(false);
+    setFormSubmitted(true);
+    reset();
+    setTimeout(() => setFormSubmitted(false), 5000);
   };
 
   const onSendChatMessage = async (e: React.FormEvent) => {
