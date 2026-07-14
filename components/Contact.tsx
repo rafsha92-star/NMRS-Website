@@ -75,31 +75,42 @@ export default function Contact() {
 
   const onSubmitForm = async (data: ContactFormValues) => {
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    const subject = encodeURIComponent(`Pertanyaan dari ${data.name}`);
-    const body = encodeURIComponent(
-      `Nama: ${data.name}\n` +
-      `Emel: ${data.email}\n\n` +
-      `Mesej:\n${data.message}`
-    );
-    const mailtoUrl = `mailto:rshakiran@gmail.com?subject=${subject}&body=${body}`;
 
     try {
-      if (typeof window !== "undefined") {
-        const a = document.createElement("a");
-        a.href = mailtoUrl;
-        a.target = "_blank";
-        a.click();
-      }
-    } catch (err) {
-      console.error("Failed to open mailto: ", err);
-    }
+      const response = await fetch("https://formsubmit.co/ajax/rshakiran@gmail.com", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: `Pertanyaan dari tapak web anda oleh ${data.name}`,
+          nama: data.name,
+          emel: data.email,
+          mesej: data.message,
+        }),
+      });
 
-    setIsSubmitting(false);
-    setFormSubmitted(true);
-    reset();
-    setTimeout(() => setFormSubmitted(false), 5000);
+      if (!response.ok) {
+        throw new Error("Gagal menghantar mesej");
+      }
+
+      setToast({
+        message: lang === "ms" ? "Mesej berjaya dihantar!" : "Message sent successfully!",
+        type: "success",
+      });
+      setFormSubmitted(true);
+      reset();
+      setTimeout(() => setFormSubmitted(false), 5000);
+    } catch (err) {
+      console.error("Failed to send email: ", err);
+      setToast({
+        message: lang === "ms" ? "Gagal menghantar mesej. Sila cuba lagi." : "Failed to send message. Please try again.",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const onSendChatMessage = async (e: React.FormEvent) => {
